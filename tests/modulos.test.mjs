@@ -1,6 +1,6 @@
 // O contrato do repositório com o meu-bot: o manifesto, as versões, e uma instalação de verdade (instalar, testar,
 // desinstalar) numa pasta temporária com espaço no nome, como a "Application Support" onde o app guarda os módulos.
-//   node --test tests/
+//   node --test tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
