@@ -1,6 +1,6 @@
 // O contrato do repositório com o meu-bot: o manifesto, as versões, e uma instalação de verdade (instalar, testar,
 // desinstalar) numa pasta temporária com espaço no nome, como a "Application Support" onde o app guarda os módulos.
-//   node --test tests/
+//   node --test tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -115,7 +115,10 @@ test('instalar → página só com token → testar → opção → desinstalar,
 
     const de_novo = sh(m.instalar || 'instalar.sh');
     assert.equal(de_novo.status, 0, 'instalar de novo (versão nova, opção salva) funciona: ' + de_novo.stdout + de_novo.stderr);
-    assert.equal((await fetch(`${base}/api/saude`, bearer)).status, 200);
+    // O instalador reiniciou a página: a conexão antiga, que o fetch guarda aberta, morreu com ela. Em alguns Node o
+    // primeiro pedido ainda sai por ela e falha; o segundo abre uma nova.
+    const saude = await fetch(`${base}/api/saude`, bearer).catch(() => fetch(`${base}/api/saude`, bearer));
+    assert.equal(saude.status, 200);
 
     const d = sh(m.desinstalar || 'desinstalar.sh');
     assert.equal(d.status, 0, d.stdout + d.stderr);
