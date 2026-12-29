@@ -14,6 +14,8 @@ que o app baixa com git e roda na máquina do agente. Não há código do app aq
 ## Regras que não mudam
 
 - A página escuta só em `127.0.0.1` e recusa pedido sem o token (`MODULO_PAGINA_TOKEN`).
+- A página não fala com o app, exceto pelas ações de `window.open("/__meu-bot/acao?acao=…")`; a lista fechada das
+  ações está no contrato.
 - A página tem tema claro e escuro por `prefers-color-scheme`.
 - Os dados ficam em `~/.local/share/<produto>/`, fora da pasta do módulo; o `desinstalar.sh` nunca os apaga.
 - Os scripts rodam em `sh`, no macOS e no Linux, e o `instalar.sh` pode rodar quantas vezes for preciso.
@@ -23,6 +25,8 @@ que o app baixa com git e roda na máquina do agente. Não há código do app aq
 ## Provar e ver
 
 - `sh ferramentas/checar.sh` termina em `erros: 0` (sintaxe, versões e os testes de `tests/`).
+- O teste da instalação (`tests/modulos.test.mjs`) confere o que o módulo de exemplo faz (o `/api/estado`, a opção
+  `SAUDACAO`, o `testar.sh`, a licença desligada): ao mudar o que o módulo faz, mude o teste junto.
 - No app: faça o commit e cole o caminho da pasta em Módulos › Meus módulos (o que se instala é o último commit).
   **Testar conexão** termina em `teste=ok`.
 
@@ -30,5 +34,6 @@ que o app baixa com git e roda na máquina do agente. Não há código do app aq
 
 - Mudança que precisa chegar a quem usa sobe a `versao` no `modulos.json` e a seção de cima do `CHANGELOG.md` da pasta
   do módulo, no mesmo commit. A marca `<id>-v<versão>` é criada sozinha ao mesclar.
-- PR de quem é do repositório entra sozinha (Revisão Claude e o workflow Entrar): resolva as conversas da revisão e, se
-  a PR não entrar depois disso, rode `gh workflow run entrar.yml`. PR que mexe em `.github/workflows` entra à mão.
+- PR de quem está na lista `AUTORES` (`ferramentas/entrar.mjs`, igual à do `revisao-pr.yml`) entra sozinha, pela
+  Revisão Claude e pelo workflow Entrar: resolva as conversas da revisão e, se a PR não entrar depois disso, rode
+  `gh workflow run entrar.yml`. PR que mexe em `.github/workflows` entra à mão.

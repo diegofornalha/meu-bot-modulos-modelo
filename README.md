@@ -30,23 +30,30 @@ criação, com as perguntas a fazer antes, está na skill `novo-modulo` de lá.
 2. **`modulos.json`:** troque `produto` por `meu-bot-<nome>` e descreva o seu módulo (`id`, `rotulo`, `descricao`,
    `categoria`, `exemplos`, `opcoes`, `guia`, `passos`, `requisitos`). A `pagina.porta` não pode ser a de outro módulo
    da máquina: use a próxima acima da maior em uso (a skill `novo-modulo` traz o comando que lista as portas).
-3. **A pasta do módulo:** renomeie `exemplo/` para o `id` do módulo e acerte `ID` e `PORTA` no `config.sh` dela. Nos
-   três scripts e no `servico/servidor.mjs`, troque `meu-bot-exemplo` (o padrão usado fora do app) pelo seu produto.
+3. **A pasta do módulo:** renomeie `exemplo/` para o `id` do módulo e acerte `ID` e `PORTA` no `config.sh` dela. Troque
+   `meu-bot-exemplo` (o padrão usado fora do app) pelo seu produto no `instalar.sh`, no `desinstalar.sh` e no
+   `servico/servidor.mjs`, onde também fica a porta padrão. O que sobrou do exemplo aparece com
+   `grep -rn -E 'meu-bot-exemplo|8845|Exemplo' --exclude-dir=.git .`.
 4. **O que o módulo faz:** a API em `servico/servidor.mjs` (depois do comentário "A API do módulo começa aqui") e a
-   página em `pagina/`. O `tests/modulos.test.mjs` importa `../exemplo/servico/licenca.mjs`: acerte o caminho.
+   página em `pagina/`. No `tests/modulos.test.mjs`, acerte o caminho de `../exemplo/servico/licenca.mjs` e troque o
+   que o teste da instalação confere do exemplo (o `/api/estado`, a opção `SAUDACAO`, a resposta do `testar.sh`)
+   pelo que o seu módulo faz.
 5. **Licença:** o módulo que entra pelo link deixa `EXIGE_LICENCA` desligado no `servidor.mjs`. Num produto pago, ligado,
-   a API passa a responder só com o add-on na licença da máquina.
+   a API passa a responder só com o add-on na licença da máquina; o teste da instalação roda sem licença e precisa
+   mudar junto.
 6. **Provar:** `sh ferramentas/checar.sh`. Tem de terminar em `erros: 0`.
 7. **Ver no app:** faça o commit (a pasta se instala pelo último commit) e cole o caminho dela em Módulos › Meus
    módulos. **Testar conexão** termina em `teste=ok` e a página abre.
-8. **Segredo da revisão**, no repositório publicado: `gh secret set CLAUDE_CODE_OAUTH_TOKEN`. Sem ele a PR entra só com
-   a checagem.
+8. **No repositório publicado:** o segredo da revisão (`gh secret set CLAUDE_CODE_OAUTH_TOKEN`; sem ele a PR entra só
+   com a checagem) e o seu usuário do GitHub no lugar dos que estão em `AUTORES` (`ferramentas/entrar.mjs`) e na lista
+   do `.github/workflows/revisao-pr.yml`. Fora dessas listas a PR não é revisada nem entra sozinha.
 
 **Se o módulo fala com o agente.** Importar é grátis: o app instala, liga e abre a página de qualquer módulo. Mas o que
 o módulo põe no turno do agente (o `turno.json`, com MCP e regras, e o `provedores.json`, com um motor de IA) só entra
 quando a licença da máquina libera o `produto` dele: um add-on, ou o produto numa das listas do meu-bot (o guia de lá,
 em "Qual caminho para criar um", diz quais). Fora disso o módulo liga, a página abre e o agente não recebe nada. O
-exemplo daqui é só uma página, e não depende disso.
+exemplo daqui é só uma página, e não depende disso; o formato dos dois arquivos também está no guia ("Como o app pega
+os módulos" para o `turno.json`, "Motor de IA trazido por módulo" para o `provedores.json`).
 
 ## Virar um produto de módulos
 
@@ -95,7 +102,7 @@ para instalar antes de publicar: ela precisa ser um repositório git, e o que se
   O `produto` continua sendo `meu-bot-<nome>`.
 - **A pasta do módulo com `instalar.sh` e `desinstalar.sh`.** Sem o instalador no lugar que o `modulos.json` diz, o
   app recusa. O `testar.sh` é opcional no contrato: com ele, o **Testar conexão** termina em `teste=ok` ou
-  `teste=erro <motivo>`.
+  `teste=erro <motivo>`. O teste da instalação deste modelo conta com ele.
 - **A página só em `127.0.0.1` e só com o token.** O app cria o token ao ligar, passa o arquivo em
   `MODULO_PAGINA_TOKEN`, e o serviço recusa pedido sem ele.
 
@@ -207,6 +214,7 @@ Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra 
 - **Segura a PR:** rascunho, rótulo `nao-mesclar`, "NÃO MESCLAR" no título, conversa da revisão sem resolver, conflito
   ou checagem falhando. Depois de resolver as conversas: `gh workflow run entrar.yml`.
 - **Quem pode:** a lista `AUTORES` do `ferramentas/entrar.mjs` e a do `revisao-pr.yml` (mantenha iguais).
+- O rótulo `sem-claude` pula a Revisão Claude.
 - PR que mexe em `.github/workflows` entra à mão (o token do Actions não pode).
 
 ## Testar à mão, sem o app
