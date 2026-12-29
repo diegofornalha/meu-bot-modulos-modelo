@@ -1,34 +1,72 @@
 # meu-bot-modulos-modelo
 
-O modelo de um **produto de módulos** do [meu-bot](https://github.com/diegofornalha/meu-bot): um repositório que o app
+O modelo de um **módulo de repositório** do [meu-bot](https://github.com/diegofornalha/meu-bot): um repositório que o app
 baixa com git e mostra na página Módulos. Traz um módulo de exemplo que funciona (uma página própria na máquina), os
-testes do contrato e a esteira de "PR entra sozinha". Produto novo nasce daqui.
+testes do contrato e a esteira de "PR entra sozinha". Módulo novo nasce daqui.
 
-O app que abre o produto é outra peça, no repositório dele: o **app derivado**, que nasce do
-[meu-bot-derivado-modelo](https://github.com/diegofornalha/meu-bot-derivado-modelo). A ordem inteira (módulos, add-on,
-app, release e site) está na skill `novo-modulo` do meu-bot.
+O repositório serve de dois jeitos:
 
-Com um módulo só, o repositório também se instala sozinho, colando o link: veja "Instalar colando o link".
+- **Um módulo só (o padrão).** Entra no app colando o link, ou o caminho da pasta, em Módulos › Meus módulos. Não
+  precisa de app próprio, de add-on nem de mudança no meu-bot: veja "Instalar colando o link".
+- **Um produto de módulos.** Vários módulos no mesmo repositório, liberados por um add-on na licença e, quando o dono
+  disser que é um produto, abertos por um app próprio: veja "Virar um produto de módulos".
 
-## Criar um produto a partir daqui
+O que é um módulo, os dois tipos e o contrato completo estão em
+[docs/guia/modulos.md](https://github.com/diegofornalha/meu-bot/blob/main/docs/guia/modulos.md), no meu-bot. A ordem de
+criação, com as perguntas a fazer antes, está na skill `novo-modulo` de lá.
 
-1. **Criar o repositório.** O nome é o do produto, `meu-bot-<nome>` (é também o add-on na licença):
-   `gh repo create diegofornalha/meu-bot-<nome> --private --template diegofornalha/meu-bot-modulos-modelo --clone`
+## Criar um módulo a partir daqui
+
+1. **Criar o repositório.** O nome é `meu-bot-<nome>`. Para começar só neste computador, sem publicar:
+
+   ```sh
+   mkdir meu-bot-<nome> && cd meu-bot-<nome>
+   curl -L https://github.com/diegofornalha/meu-bot-modulos-modelo/archive/refs/heads/main.tar.gz | tar -xz --strip-components 1
+   git init -b main
+   ```
+
+   Para já criar no GitHub: `gh repo create <dono>/meu-bot-<nome> --private --template diegofornalha/meu-bot-modulos-modelo --clone`
+   (`--public` quando for para abrir o código: publicar é decisão do dono do módulo).
 2. **`modulos.json`:** troque `produto` por `meu-bot-<nome>` e descreva o seu módulo (`id`, `rotulo`, `descricao`,
-   `categoria`, `exemplos`, `opcoes`, `guia`, `passos`, `requisitos`). A `pagina.porta` é a do bloco de portas do
-   produto (a skill `novo-modulo` diz qual está livre).
-3. **A pasta do módulo:** renomeie `exemplo/` para o `id` do módulo e acerte `ID` e `PORTA` no `config.sh` dela. Nos
-   três scripts e no `servico/servidor.mjs`, troque `meu-bot-exemplo` (o padrão usado fora do app) pelo seu produto.
+   `categoria`, `exemplos`, `opcoes`, `guia`, `passos`, `requisitos`). A `pagina.porta` não pode ser a de outro módulo
+   da máquina: use a próxima acima da maior em uso (a skill `novo-modulo` traz o comando que lista as portas).
+3. **A pasta do módulo:** renomeie `exemplo/` para o `id` do módulo e acerte `ID` e `PORTA` no `config.sh` dela. Troque
+   `meu-bot-exemplo` (o padrão usado fora do app) pelo seu produto no `instalar.sh`, no `desinstalar.sh` e no
+   `servico/servidor.mjs`, onde também fica a porta padrão. O que sobrou do exemplo aparece com
+   `grep -rn -E 'meu-bot-exemplo|8845|Exemplo' --exclude-dir=.git .`.
 4. **O que o módulo faz:** a API em `servico/servidor.mjs` (depois do comentário "A API do módulo começa aqui") e a
-   página em `pagina/`. O `tests/modulos.test.mjs` importa `../exemplo/servico/licenca.mjs`: acerte o caminho.
-5. **Licença:** produto pago liga `EXIGE_LICENCA` no `servidor.mjs` (a API passa a responder só com o add-on na
-   licença da máquina). Produto sem licença deixa desligado.
+   página em `pagina/`. No `tests/modulos.test.mjs`, acerte o caminho de `../exemplo/servico/licenca.mjs` e troque o
+   que o teste da instalação confere do exemplo (o `/api/estado`, a opção `SAUDACAO`, a resposta do `testar.sh`)
+   pelo que o seu módulo faz.
+5. **Licença:** o módulo que entra pelo link deixa `EXIGE_LICENCA` desligado no `servidor.mjs`. Num produto pago, ligado,
+   a API passa a responder só com o add-on na licença da máquina; o teste da instalação roda sem licença e precisa
+   mudar junto.
 6. **Provar:** `sh ferramentas/checar.sh`. Tem de terminar em `erros: 0`.
-7. **Segredo da revisão:** `gh secret set CLAUDE_CODE_OAUTH_TOKEN` no repositório novo. Sem ele a PR entra só com a
-   checagem.
+7. **Ver no app:** faça o commit (a pasta se instala pelo último commit) e cole o caminho dela em Módulos › Meus
+   módulos. **Testar conexão** termina em `teste=ok` e a página abre.
+8. **No repositório publicado:** o segredo da revisão (`gh secret set CLAUDE_CODE_OAUTH_TOKEN`; sem ele a PR entra só
+   com a checagem) e o seu usuário do GitHub no lugar dos que estão em `AUTORES` (`ferramentas/entrar.mjs`) e na lista
+   do `.github/workflows/revisao-pr.yml`. Fora dessas listas a PR não é revisada nem entra sozinha.
 
-Mais de um módulo no mesmo produto: uma pasta por módulo (cópia da primeira), uma entrada a mais no `modulos.json`,
-uma porta diferente para cada página.
+**Se o módulo fala com o agente.** Importar é grátis: o app instala, liga e abre a página de qualquer módulo. Mas o que
+o módulo põe no turno do agente (o `turno.json`, com MCP e regras, e o `provedores.json`, com um motor de IA) só entra
+quando a licença da máquina libera o `produto` dele: um add-on, ou o produto numa das listas do meu-bot (o guia de lá,
+em "Qual caminho para criar um", diz quais). Fora disso o módulo liga, a página abre e o agente não recebe nada. O
+exemplo daqui é só uma página, e não depende disso; o formato dos dois arquivos também está no guia ("Como o app pega
+os módulos" para o `turno.json`, "Motor de IA trazido por módulo" para o `provedores.json`).
+
+## Virar um produto de módulos
+
+Mais de um módulo no mesmo repositório: uma pasta por módulo (cópia da primeira), uma entrada a mais no `modulos.json`,
+uma porta diferente para cada página. Com dois ou mais módulos o repositório deixa de entrar pelo link: passa a ser o
+repositório de um **produto de módulos**, que aparece na página Módulos de quem tem o add-on `meu-bot-<nome>` na
+licença da máquina.
+
+O add-on, as páginas de download e o app que abre o produto são mudanças no meu-bot, na ordem da skill `novo-modulo`
+(caminho C). O app é outra peça, no repositório dele: o **app derivado**, que nasce do
+[meu-bot-derivado-modelo](https://github.com/diegofornalha/meu-bot-derivado-modelo), e só existe quando o dono disser
+que é um produto. Um produto também pode só apontar para repositórios de um módulo: veja "Listar módulos num
+agregador".
 
 ## Instalar colando o link
 
@@ -39,7 +77,8 @@ licença. Este modelo já está nesse formato: o `modulos.json` daqui tem um mó
 ### No app
 
 1. Abra **Módulos › Meus módulos**.
-2. Cole `dono/repo` ou a URL do repositório (`https://github.com/dono/repo`) e clique em **Importar pelo link**.
+2. Cole `dono/repo`, a URL do repositório (`https://github.com/dono/repo`) ou o caminho de uma pasta deste computador, e
+   clique em **Importar pelo link**.
 3. Confira a **prévia**: nome, descrição, requisitos, porta da página, versão, arquivos e o commit que vai ser
    instalado.
 4. Clique em **Instalar**. O app fixa o commit da prévia, roda o `instalar.sh` e o módulo aparece em Meus módulos.
@@ -54,22 +93,24 @@ A prévia avisa: ninguém revisou o repositório e o instalador roda na máquina
 que é seu ou de quem você confia.
 
 Vale o link de qualquer dono e de outros servidores git (`https://`, `ssh://` ou `git@host:caminho`). Repositório
-privado funciona com o GitHub conectado no computador. Pasta local (`file://`, `/Users/...`) não é aceita.
+privado funciona com o GitHub conectado no computador. Uma pasta deste computador (`/Users/...`, `~/...`) também vale,
+para instalar antes de publicar: ela precisa ser um repositório git, e o que se instala é o último commit.
 
 ### O que o repositório precisa ter
 
 - **`modulos.json` na raiz, com um módulo só.** Com dois ou mais, ou com entrada `repo` (um agregador), o app recusa.
   O `produto` continua sendo `meu-bot-<nome>`.
-- **A pasta do módulo com `instalar.sh`, `desinstalar.sh` e `testar.sh`.** Sem o instalador no lugar que o
-  `modulos.json` diz, o app recusa. O `testar.sh` termina em `teste=ok` ou `teste=erro <motivo>`.
+- **A pasta do módulo com `instalar.sh` e `desinstalar.sh`.** Sem o instalador no lugar que o `modulos.json` diz, o
+  app recusa. O `testar.sh` é opcional no contrato: com ele, o **Testar conexão** termina em `teste=ok` ou
+  `teste=erro <motivo>`. O teste da instalação deste modelo conta com ele.
 - **A página só em `127.0.0.1` e só com o token.** O app cria o token ao ligar, passa o arquivo em
   `MODULO_PAGINA_TOKEN`, e o serviço recusa pedido sem ele.
 
-É o que o módulo de exemplo já faz. Para publicar o seu, siga "Criar um produto a partir daqui" e pare no passo 6.
+É o que o módulo de exemplo já faz. Para fazer o seu, siga "Criar um módulo a partir daqui".
 
 ### Os limites do importador
 
-- **Tamanho:** até 5000 arquivos e 300 MB (sem contar a `.git`). Módulo leva scripts, serviço e página, não acervo
+- **Tamanho:** até 20000 arquivos e 500 MB (sem contar a `.git`). Módulo leva scripts, serviço e página, não acervo
   de mídia: o que for grande o instalador baixa depois, para a pasta de dados.
 - **Atalhos (symlinks):** só relativos e para dentro do próprio repositório (`modelo/lib -> ../lib`). O app recusa,
   dizendo qual, o atalho absoluto, o que sai da pasta do repositório, o que aponta para dentro da `.git`, o que anda
@@ -122,6 +163,7 @@ Dois módulos publicados assim: [meu-bot-video-colagem](https://github.com/diego
 
 ```
 modulos.json                 a ficha do produto e de cada módulo (o que a página Módulos mostra)
+CLAUDE.md                    o que este repositório é e as regras que não mudam, para quem chega (pessoa ou IA)
 exemplo/                     a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
   config.sh                  ID e PORTA, divididos pelos três scripts
   instalar.sh                liga: copia serviço e página para a pasta do módulo na máquina e sobe a página
@@ -144,14 +186,15 @@ tests/modulos.test.mjs       o contrato do manifesto e uma instalação de verda
   no macOS e no Linux.
 - **A página só existe em `127.0.0.1` e só com o token.** O app cria o token ao ligar o módulo e passa o arquivo em
   `MODULO_PAGINA_TOKEN`. A primeira visita chega com `?token=`, vira cookie `HttpOnly` e o endereço fica limpo.
-- **A página não fala com o app**, exceto por `window.open("/__meu-bot/acao?acao=chat&texto=…")`, que só preenche a
-  caixa do chat.
+- **A página não fala com o app**, exceto pelas ações de `window.open("/__meu-bot/acao?acao=…")`: a do chat só preenche
+  a caixa (até 4000 caracteres), e quem envia é a pessoa. A lista fechada das ações está no contrato.
+- **A página tem tema claro e escuro** por `prefers-color-scheme`: o app faz esse valor seguir o tema escolhido nele.
 - **Os dados ficam fora** da pasta do módulo e do repositório, em `~/.local/share/<produto>`: atualizar, baixar de novo
   ou desligar nunca apaga trabalho.
 - **O instalador roda quantas vezes for preciso**: versão nova e opção salva chamam de novo.
 
 O contrato completo do `modulos.json` (credenciais, opções, passos, ações da página) está em
-[docs/guia/meu-bot-diego.md](https://github.com/diegofornalha/meu-bot/blob/main/docs/guia/meu-bot-diego.md) do meu-bot.
+[docs/guia/modulos.md](https://github.com/diegofornalha/meu-bot/blob/main/docs/guia/modulos.md) do meu-bot.
 
 ## Versões
 
@@ -171,6 +214,7 @@ Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra 
 - **Segura a PR:** rascunho, rótulo `nao-mesclar`, "NÃO MESCLAR" no título, conversa da revisão sem resolver, conflito
   ou checagem falhando. Depois de resolver as conversas: `gh workflow run entrar.yml`.
 - **Quem pode:** a lista `AUTORES` do `ferramentas/entrar.mjs` e a do `revisao-pr.yml` (mantenha iguais).
+- O rótulo `sem-claude` pula a Revisão Claude.
 - PR que mexe em `.github/workflows` entra à mão (o token do Actions não pode).
 
 ## Testar à mão, sem o app
