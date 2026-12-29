@@ -26,7 +26,8 @@ que o app baixa com git e roda na máquina do agente. Não há código do app aq
 
 - `sh ferramentas/checar.sh` termina em `erros: 0` (sintaxe, versões e os testes de `tests/`).
 - O teste da instalação (`tests/modulos.test.mjs`) confere o que o módulo de exemplo faz (o `/api/estado`, a opção
-  `SAUDACAO`, o `testar.sh`, a licença desligada): ao mudar o que o módulo faz, mude o teste junto.
+  `SAUDACAO`, o `testar.sh`, a licença desligada): ao mudar o que o módulo faz, mude o teste junto. Ele supõe um módulo
+  com página e quebra sem ela.
 - No app: faça o commit e cole o caminho da pasta em Módulos › Meus módulos (o que se instala é o último commit).
   **Testar conexão** termina em `teste=ok`.
 
