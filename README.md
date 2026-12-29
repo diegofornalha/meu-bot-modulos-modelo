@@ -37,7 +37,8 @@ criação, com as perguntas a fazer antes, está na skill `novo-modulo` de lá.
 4. **O que o módulo faz:** a API em `servico/servidor.mjs` (depois do comentário "A API do módulo começa aqui") e a
    página em `pagina/`. No `tests/modulos.test.mjs`, acerte o caminho de `../exemplo/servico/licenca.mjs` e troque o
    que o teste da instalação confere do exemplo (o `/api/estado`, a opção `SAUDACAO`, a resposta do `testar.sh`)
-   pelo que o seu módulo faz.
+   pelo que o seu módulo faz. Módulo sem página: esse teste não serve, porque procura um módulo com `pagina` no
+   `modulos.json` e quebra quando não há nenhum; troque-o por um que confira o que o seu `instalar.sh` faz.
 5. **Licença:** o módulo que entra pelo link deixa `EXIGE_LICENCA` desligado no `servidor.mjs`. Num produto pago, ligado,
    a API passa a responder só com o add-on na licença da máquina; o teste da instalação roda sem licença e precisa
    mudar junto.
