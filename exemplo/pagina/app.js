@@ -1,5 +1,5 @@
 // A página fala só com o próprio serviço (mesma origem). Com o meu-bot ela só tem uma porta: abrir
-// /__meu-bot/acao?acao=chat&texto=… preenche a caixa do chat (até 500 caracteres); quem envia é a pessoa.
+// /__meu-bot/acao?acao=chat&texto=… preenche a caixa do chat (até 4000 caracteres); quem envia é a pessoa.
 const el = (id) => document.getElementById(id);
 
 async function carregar() {
